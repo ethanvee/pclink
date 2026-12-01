@@ -134,12 +134,18 @@ jobs:
         shell: bash
         run: |
           mkdir -p vcpkg-bincache
-          if ! $VCPKG_ROOT/vcpkg install --triplet x64-windows-static --x-install-root="$VCPKG_ROOT/installed"; then
-            find "${VCPKG_ROOT}/" -name "*.log" | while read -r _1; do
-              echo "$_1:"; echo "======"; cat "$_1"; echo "======"; echo ""
-            done
-            exit 1
-          fi
+          # vcpkg fetches its tools and sources from GitHub, whose downloads fail intermittently.
+          for attempt in 1 2 3; do
+            if $VCPKG_ROOT/vcpkg install --triplet x64-windows-static --x-install-root="$VCPKG_ROOT/installed"; then
+              exit 0
+            fi
+            echo "vcpkg install failed (attempt $attempt)"
+            [ "$attempt" = 3 ] || sleep 60
+          done
+          find "${VCPKG_ROOT}/" -name "*.log" | while read -r _1; do
+            echo "$_1:"; echo "======"; cat "$_1"; echo "======"; echo ""
+          done
+          exit 1
 
       - name: Save vcpkg binary cache
         if: steps.vcpkg-cache.outputs.cache-hit != 'true'
@@ -316,12 +322,18 @@ jobs:
         run: |
           sudo apt install -y libva-dev
           mkdir -p vcpkg-bincache
-          if ! $VCPKG_ROOT/vcpkg install --triplet ${{ matrix.job.vcpkg-triplet }} --x-install-root="$VCPKG_ROOT/installed"; then
-            find "${VCPKG_ROOT}/" -name "*.log" | while read -r _1; do
-              echo "$_1:"; echo "======"; cat "$_1"; echo "======"; echo ""
-            done
-            exit 1
-          fi
+          # vcpkg fetches its tools and sources from GitHub, whose downloads fail intermittently.
+          for attempt in 1 2 3; do
+            if $VCPKG_ROOT/vcpkg install --triplet ${{ matrix.job.vcpkg-triplet }} --x-install-root="$VCPKG_ROOT/installed"; then
+              exit 0
+            fi
+            echo "vcpkg install failed (attempt $attempt)"
+            [ "$attempt" = 3 ] || sleep 60
+          done
+          find "${VCPKG_ROOT}/" -name "*.log" | while read -r _1; do
+            echo "$_1:"; echo "======"; cat "$_1"; echo "======"; echo ""
+          done
+          exit 1
 
       - name: Save vcpkg binary cache
         if: steps.vcpkg-cache.outputs.cache-hit != 'true'
