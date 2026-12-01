@@ -196,16 +196,28 @@ class ServerHost {
       RegExp(r'^172\.(1[6-9]|2\d|3[01])\.').hasMatch(ip);
 
   static Future<int> _launch(String exe, String workDir, String name) async {
+    // hbbs requires the server key by default; "-k _" makes hbbr require it too,
+    // so only devices given this server's key can use the relay.
+    final args = name == 'hbbr' ? const ['-k', '_'] : const <String>[];
     if (Platform.isWindows) {
       // Detached: no console window, and it outlives PcLink.
-      final p = await Process.start(exe, const [],
+      final p = await Process.start(exe, args,
           workingDirectory: workDir, mode: ProcessStartMode.detached);
       return p.pid;
     }
     // exec keeps the PID, and the log lands next to the keys.
     final p = await Process.start(
-        '/bin/sh', ['-c', 'exec "\$0" >>"\$1" 2>&1', exe, '$workDir/$name.log'],
-        workingDirectory: workDir, mode: ProcessStartMode.detached);
+        '/bin/sh',
+        [
+          '-c',
+          'log="\$1"; shift; exec "\$@" >>"\$log" 2>&1',
+          'sh',
+          '$workDir/$name.log',
+          exe,
+          ...args,
+        ],
+        workingDirectory: workDir,
+        mode: ProcessStartMode.detached);
     return p.pid;
   }
 
