@@ -34,11 +34,8 @@ install -Dm 644 $HBB/res/scalable.svg "%{buildroot}/usr/share/icons/hicolor/scal
 
 %files
 /usr/share/pclink/*
-/usr/share/pclink/files/pclink.service
 /usr/share/icons/hicolor/256x256/apps/pclink.png
 /usr/share/icons/hicolor/scalable/apps/pclink.svg
-/usr/share/pclink/files/pclink.desktop
-/usr/share/pclink/files/pclink-link.desktop
 
 %changelog
 # let's skip this for now
