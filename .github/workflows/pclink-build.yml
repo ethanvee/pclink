@@ -10,6 +10,15 @@ name: PcLink build
 
 on:
   workflow_dispatch:
+    inputs:
+      windows:
+        description: Build the Windows installer
+        type: boolean
+        default: true
+      linux:
+        description: Build the Linux packages
+        type: boolean
+        default: true
   push:
     tags:
       - "pclink-*"
@@ -33,6 +42,7 @@ jobs:
     uses: ./.github/workflows/bridge.yml
 
   build-topmost-window:
+    if: github.event_name != 'workflow_dispatch' || inputs.windows
     uses: ./.github/workflows/third-party-RustDeskTempTopMostWindow.yml
     with:
       upload-artifact: true
@@ -44,6 +54,7 @@ jobs:
   windows:
     name: Windows x64
     needs: [generate-bridge, build-topmost-window]
+    if: github.event_name != 'workflow_dispatch' || inputs.windows
     runs-on: windows-2022
     steps:
       - name: Export GitHub Actions cache environment variables
@@ -190,6 +201,7 @@ jobs:
   linux:
     name: Linux ${{ matrix.job.arch }}
     needs: [generate-bridge]
+    if: github.event_name != 'workflow_dispatch' || inputs.linux
     runs-on: ${{ matrix.job.on }}
     strategy:
       fail-fast: false
@@ -384,11 +396,13 @@ jobs:
           scripts: |
             cd res && HBB=`pwd`/.. FLUTTER=1 makepkg -f
 
+      # The build containers leave the workspace owned by other users, so collect with sudo.
       - name: Collect packages
         run: |
-          mkdir -p dist
-          mv pclink-*.deb pclink-*.rpm dist/
-          mv res/pclink-*.pkg.tar.zst dist/ 2>/dev/null || true
+          sudo mkdir -p dist
+          sudo mv pclink-*.deb pclink-*.rpm dist/
+          sudo mv res/pclink-*.pkg.tar.zst dist/ 2>/dev/null || true
+          sudo chown -R "$(id -u):$(id -g)" dist
           ls -l dist
 
       - name: Upload Linux packages
