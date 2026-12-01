@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=PcLink
+NoDisplay=true
+MimeType=x-scheme-handler/pclink;
+TryExec=pclink
+Exec=pclink %u
+Icon=pclink
+Terminal=false
+Type=Application
+StartupNotify=false
+StartupWMClass=pclink

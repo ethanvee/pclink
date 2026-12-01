@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ethanvee.PcLink</id>
+  <developer id="io.github.ethanvee">
+    <name>ethanvee</name>
+  </developer>
+  <launchable type="desktop-id">io.github.ethanvee.PcLink.desktop</launchable>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>PcLink</name>
+  <summary>Secure remote desktop access</summary>
+  <description>
+    <p>
+        PcLink is an open source remote desktop app built on RustDesk.
+    </p>
+    <ul>
+      <li> Works on Windows 10, Windows 11 and Linux. </li>
+      <li> Supports VP8 / VP9 / AV1 software codecs, and H264 / H265 hardware codecs. </li>
+      <li> Use a free self-hosted server or RustDesk Server Pro. </li>
+      <li> P2P connection with end-to-end encryption based on NaCl. </li>
+    </ul>
+  </description>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <branding>
+    <color type="primary" scheme_preference="light">#d9eaf8</color>
+    <color type="primary" scheme_preference="dark">#0160ee</color>
+  </branding>
+  <url type="homepage">https://github.com/ethanvee/pclink</url>
+  <url type="bugtracker">https://github.com/ethanvee/pclink/issues</url>
+  <url type="vcs-browser">https://github.com/ethanvee/pclink</url>
+  <requires>
+    <display_length compare="ge">600</display_length>
+    <internet>always</internet>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+</component>
