@@ -1308,7 +1308,8 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
-    "https://admin.rustdesk.com".to_owned()
+    // PcLink has no account server of its own, and must not fall back to RustDesk's.
+    "".to_owned()
 }
 
 #[inline]

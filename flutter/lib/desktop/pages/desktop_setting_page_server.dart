@@ -88,11 +88,31 @@ class _ServerHostState extends State<_ServerHost>
         _addresses.contains(host);
   }
 
-  Future<void> _useServer(ServerConfig config, String message) async {
-    await setServerConfig(null, null, config);
+  /// The address this computer itself should use: a local one, which needs no
+  /// router support for reaching its own public address.
+  String get _localAddress => _address.isNotEmpty ? _address : '127.0.0.1';
+
+  Future<void> _useHere(String key) async {
+    await setServerConfig(
+        null, null, ServerConfig(idServer: _localAddress, key: key));
     if (!mounted) return;
     setState(() {});
-    showToast(translate(message));
+    showToast(translate('This computer now uses this server.'));
+  }
+
+  Future<String?> _start() async {
+    final error = await ServerHost.start(_appName,
+        relayHost: _publicController.text.trim());
+    if (error != null) return error;
+    // A computer with no server set up yet starts using the one it hosts.
+    final current =
+        bind.mainGetOptionSync(key: 'custom-rendezvous-server').trim();
+    final status = await ServerHost.status(_appName);
+    if (current.isEmpty && status.key.isNotEmpty) {
+      await setServerConfig(
+          null, null, ServerConfig(idServer: _localAddress, key: status.key));
+    }
+    return null;
   }
 
   void _openFolder() {
@@ -163,7 +183,7 @@ class _ServerHostState extends State<_ServerHost>
 
     return _Card(title: 'Host a server', children: [
       _text(
-          'Run your own ID and relay server on this computer. Your devices then connect through it instead of a public server.'),
+          'Your devices connect through a server you host, never a public one. Start it here and this computer uses it right away; then add your other devices below.'),
       if (!_bundled)
         _text('This build of PcLink does not include the server programs.',
             color: Colors.red)
@@ -176,9 +196,7 @@ class _ServerHostState extends State<_ServerHost>
         if (_error.isNotEmpty) _text(_error, color: Colors.red),
         Wrap(spacing: 10, runSpacing: 6, children: [
           ElevatedButton(
-            onPressed: canStart
-                ? () => _run('Starting...', () => ServerHost.start(_appName))
-                : null,
+            onPressed: canStart ? () => _run('Starting...', _start) : null,
             child: Text(translate('Start server'))
                 .marginSymmetric(horizontal: 15),
           ),
@@ -242,6 +260,8 @@ class _ServerHostState extends State<_ServerHost>
           ).workaroundFreezeLinuxMint(),
         ),
       ]).marginOnly(left: _kContentHMargin, top: 6),
+      _text('After changing the public address, stop and start the server.',
+          color: Colors.grey, size: 13),
       Row(children: [
         SizedBox(width: 120, child: Text('${translate('Key')}:')),
         Expanded(
@@ -258,22 +278,12 @@ class _ServerHostState extends State<_ServerHost>
         ),
       ]).marginOnly(left: _kContentHMargin, top: 6),
       Wrap(spacing: 10, runSpacing: 6, children: [
-        if (usedHere)
-          OutlinedButton(
-            onPressed: () => _useServer(ServerConfig(),
-                'This computer now uses the default server.'),
-            child: Text(translate('Use the default server again'))
-                .marginSymmetric(horizontal: 15),
-          )
-        else
-          ElevatedButton(
-            onPressed: address.isEmpty
-                ? null
-                : () => _useServer(ServerConfig(idServer: address, key: key),
-                    'This computer now uses this server.'),
-            child: Text(translate('Use this server on this computer'))
-                .marginSymmetric(horizontal: 15),
-          ),
+        // Also re-applies after picking a different local address above.
+        ElevatedButton(
+          onPressed: () => _useHere(key),
+          child: Text(translate('Use this server on this computer'))
+              .marginSymmetric(horizontal: 15),
+        ),
         ElevatedButton(
           onPressed: address.isEmpty
               ? null
@@ -314,7 +324,7 @@ class _ServerHostState extends State<_ServerHost>
   Widget _internetCard(BuildContext context) {
     return _Card(title: 'Reach it from the internet', children: [
       _text(
-          'Devices on your local network can connect right away. To connect from elsewhere, forward these ports on your router to this computer, enter your public IP address or domain name above, and use those settings on every device, this one included:'),
+          'Devices on your local network can connect right away. To connect from elsewhere, forward these ports on your router to this computer, enter your public IP address or domain name above, restart the server, and add your other devices with the new settings:'),
       SelectableText('TCP 21115-21119, UDP 21116',
               style: const TextStyle(fontFamily: 'monospace'))
           .marginOnly(left: _kContentHMargin, top: 4),

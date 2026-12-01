@@ -1,6 +1,8 @@
 # PcLink servers
 
-PcLink finds and connects computers through an ID/relay server. There are two ways to get one.
+PcLink finds and connects computers through an ID/relay server that you provide. It never uses
+RustDesk's public servers: until a server is set, it looks for one on the same computer, and the
+home screen offers to set one up. There are two ways to get one.
 
 | | Free: host it yourself | Paid: RustDesk Server Pro |
 |---|---|---|

@@ -83,7 +83,7 @@ rebase those commits onto the new tag and rebuild.
    (hbbs/hbbr, kit in `selfhost/`) or pay for RustDesk Server Pro, which lights up the
    Pro features already in the client (login, address book, groups, audit). Still open: whether
    PcLink ships with a default server baked in (`RENDEZVOUS_SERVERS` and `RS_PUB_KEY`,
-   `config.rs:116-117`); until then it falls back to RustDesk's public server.
+   `config.rs:118-119`); until then it never contacts RustDesk: it looks for a server on the same computer.
 3. **Artwork (open):** a placeholder icon is in place (`pclink-dev/make-placeholder-icons.ps1`);
    real artwork, SVG preferred, still to come.
 4. **App ID (decided):** `io.github.ethanvee.PcLink`.

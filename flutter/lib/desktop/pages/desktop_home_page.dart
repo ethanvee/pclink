@@ -49,6 +49,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   var watchIsCanRecordAudio = false;
   Timer? _updateTimer;
   bool isCardClosed = false;
+  // PcLink has no public server: true until the user hosts or enters one.
+  bool _noServer = false;
 
   final RxBool _editHover = false.obs;
   final RxBool _block = false.obs;
@@ -80,11 +82,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
       if (!isOutgoingOnly) buildPresetPasswordWarning(),
-      if (bind.isCustomClient())
-        Align(
-          alignment: Alignment.center,
-          child: loadPowered(context),
-        ),
       Align(
         alignment: Alignment.center,
         child: loadLogo(),
@@ -458,6 +455,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       return buildInstallCard("", systemError, "", () {});
     }
 
+    if (_noServer) {
+      return buildInstallCard(
+          'Set up your server',
+          'Your devices connect through a server you host. Host one on this computer, or enter your server under Settings > Network.',
+          'Host server', () {
+        DesktopSettingPage.switch2page(SettingsTabKey.serverHost);
+      });
+    }
+
     if (isWindows && !bind.isDisableInstallation()) {
       if (!bind.mainIsInstalled()) {
         return buildInstallCard(
@@ -704,6 +710,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       final error = await bind.mainGetError();
       if (systemError != error) {
         systemError = error;
+        setState(() {});
+      }
+      final noServer = bind
+          .mainGetOptionSync(key: 'custom-rendezvous-server')
+          .trim()
+          .isEmpty;
+      if (noServer != _noServer) {
+        _noServer = noServer;
         setState(() {});
       }
       final v = await mainGetBoolOption(kOptionStopService);

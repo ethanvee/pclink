@@ -87,8 +87,10 @@ class ServerHost {
   }
 
   /// Starts hbbs and hbbr. Returns null on success, otherwise an English
-  /// message for the user.
-  static Future<String?> start(String appName) async {
+  /// message for the user. [relayHost], when set, is the public address hbbs
+  /// gives devices for relayed connections; otherwise each device relays
+  /// through the address it reaches this server by.
+  static Future<String?> start(String appName, {String relayHost = ''}) async {
     final bundled = bundledDir();
     if (bundled == null) {
       return 'This build of PcLink does not include the server programs.';
@@ -111,7 +113,8 @@ class ServerHost {
       }
       final int pid;
       try {
-        pid = await _launch('$binDir$_sep$name$_exe', dir.path, name);
+        pid = await _launch('$binDir$_sep$name$_exe', dir.path, name,
+            relayHost: relayHost);
       } catch (e) {
         return 'Cannot start $name: $e';
       }
@@ -195,10 +198,13 @@ class ServerHost {
       ip.startsWith('192.168.') ||
       RegExp(r'^172\.(1[6-9]|2\d|3[01])\.').hasMatch(ip);
 
-  static Future<int> _launch(String exe, String workDir, String name) async {
+  static Future<int> _launch(String exe, String workDir, String name,
+      {String relayHost = ''}) async {
     // hbbs requires the server key by default; "-k _" makes hbbr require it too,
     // so only devices given this server's key can use the relay.
-    final args = name == 'hbbr' ? const ['-k', '_'] : const <String>[];
+    final args = name == 'hbbr'
+        ? const ['-k', '_']
+        : (relayHost.isNotEmpty ? ['-r', relayHost] : const <String>[]);
     if (Platform.isWindows) {
       // Detached: no console window, and it outlives PcLink.
       final p = await Process.start(exe, args,

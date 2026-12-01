@@ -358,6 +358,8 @@ jobs:
             --volume "/opt/artifacts:/opt/artifacts"
           shell: /bin/bash
           install: |
+            # GitHub's runners cannot reach archive.ubuntu.com (since 2026-12-01); use Azure's mirror.
+            sed -i 's|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g; s|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list
             apt-get update -y
             apt-get install -y \
                build-essential clang cmake curl gcc git g++ \
@@ -552,6 +554,8 @@ jobs:
             --volume "${PWD}:/workspace"
           shell: /bin/bash
           install: |
+            # GitHub's runners cannot reach archive.ubuntu.com (since 2026-12-01); use Azure's mirror.
+            sed -i 's|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g; s|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list
             apt-get update -y
             apt-get install -y git flatpak flatpak-builder
           run: |
