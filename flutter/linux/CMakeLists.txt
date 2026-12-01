@@ -193,6 +193,14 @@ set(RUSTDESK_LIB "../../target/${RUSTDESK_LIB_BUILD_TYPE}/liblibrustdesk.so")
 install(FILES "${RUSTDESK_LIB}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
 COMPONENT Runtime RENAME librustdesk.so)
 
+# PcLink: the self-hosted server (hbbs, hbbr) run by the "Host server" settings
+# tab, shipped when CI has staged the official binaries in server-bin/.
+set(PCLINK_SERVER_BIN "${CMAKE_CURRENT_SOURCE_DIR}/../../server-bin")
+if(EXISTS "${PCLINK_SERVER_BIN}/hbbs" AND EXISTS "${PCLINK_SERVER_BIN}/hbbr")
+  install(PROGRAMS "${PCLINK_SERVER_BIN}/hbbs" "${PCLINK_SERVER_BIN}/hbbr"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/server" COMPONENT Runtime)
+endif()
+
 # Fully re-copy the assets directory on each build to avoid having stale files
 # from a previous install.
 set(FLUTTER_ASSET_DIR_NAME "flutter_assets")

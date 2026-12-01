@@ -14,13 +14,29 @@ PcLink finds and connects computers through an ID/relay server. There are two wa
 PcLink already includes the client side of every feature in the paid column. They appear as soon as
 PcLink is pointed at a server that provides them.
 
-## Free: host it yourself
+## Free: host it from the PcLink app
+
+PcLink for Windows and Linux includes the server programs (hbbs and hbbr from
+[rustdesk-server](https://github.com/rustdesk/rustdesk-server) 1.1.16, AGPL-3.0).
+
+1. Open **Settings → Host server** and click **Start server**.
+2. Click **Use this server on this computer**.
+3. On your other devices, click **Copy settings for other devices** here, then on that device open
+   **Settings → Network → ID/Relay Server** and click **Import server config**. Phones can scan the
+   QR code instead.
+
+The server keeps running after PcLink closes, until you stop it or restart the computer. Its key,
+database and logs are in the folder **Open server folder** shows (`%APPDATA%\PcLink\server` on
+Windows, `~/.config/pclink/server` on Linux); back it up to keep the same key. Devices outside your
+network need the ports below forwarded to this computer.
+
+## Free: host it yourself on a server
 
 You need a Linux machine that PcLink users can reach: a VPS, or a home PC with port forwarding.
 
 1. Install Docker and Docker Compose.
 2. Open these ports in the firewall (and forward them on your router if self-hosting at home):
-   - TCP `21115`, `21116`, `21117`
+   - TCP `21115`, `21116`, `21117` (and `21118`, `21119` for web clients)
    - UDP `21116`
 3. Copy this folder to the machine and start the server:
    ```sh

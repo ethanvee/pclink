@@ -88,6 +88,10 @@ rebase those commits onto the new tag and rebuild.
    real artwork, SVG preferred, still to come.
 4. **App ID (decided):** `io.github.ethanvee.PcLink`.
 5. **Code signing (open):** builds are unsigned, so Windows SmartScreen warns on first run.
+6. **Built-in server (decided 2026-12-01):** Windows and Linux builds bundle hbbs/hbbr from
+   rustdesk-server 1.1.16 (checksum-pinned in CI), and **Settings → Host server** starts and stops
+   them (`flutter/lib/models/server_host_model.dart`, `desktop_setting_page_server.dart`). Still
+   open: starting the server at boot without opening PcLink, and translating the tab's new strings.
 
 ## License
 

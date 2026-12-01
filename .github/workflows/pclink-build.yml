@@ -37,6 +37,8 @@ env:
   VCPKG_CMAKE_VERSION: "4.3.0"
   VERSION: "1.5.3"
   FLATPAK_ID: "io.github.ethanvee.PcLink"
+  # rustdesk-server release bundled for the "Host server" settings tab.
+  SERVER_VERSION: "1.1.16"
 
 jobs:
   generate-bridge:
@@ -177,6 +179,25 @@ jobs:
             Write-Host "Ignoring the printer driver error."
           }
 
+      # hbbs and hbbr for the "Host server" tab; the checksum is GitHub's published digest.
+      - name: Bundle self-hosted server
+        run: |
+          $zip = "rustdesk-server-windows-x86_64-unsigned.zip"
+          $url = "https://github.com/rustdesk/rustdesk-server/releases/download/${{ env.SERVER_VERSION }}/$zip"
+          for ($i = 1; $i -le 5; $i++) {
+            try { Invoke-WebRequest -Uri $url -OutFile $zip; break } catch { if ($i -eq 5) { throw }; Start-Sleep -Seconds 15 }
+          }
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne "b865a3a62fc8755b45480c508f1c4871c3338590408dda8c58c7e9c373b7adb0") { throw "Checksum mismatch for ${zip}: $hash" }
+          Expand-Archive $zip -DestinationPath server-zip
+          New-Item -ItemType Directory -Force ./pclink/server | Out-Null
+          foreach ($name in "hbbs.exe", "hbbr.exe") {
+            $file = Get-ChildItem server-zip -Recurse -Filter $name | Select-Object -First 1
+            if (-not $file) { throw "$name is missing from $zip" }
+            Copy-Item $file.FullName ./pclink/server/
+          }
+          Get-ChildItem ./pclink/server
+
       - name: Copy Runner.res for the installer
         continue-on-error: true
         shell: bash
@@ -305,6 +326,27 @@ jobs:
           name: bridge-artifact
           path: ./
 
+      # hbbs and hbbr for the "Host server" tab, picked up by flutter/linux/CMakeLists.txt.
+      # The checksums are GitHub's published digests.
+      - name: Stage self-hosted server
+        shell: bash
+        run: |
+          case "${{ matrix.job.arch }}" in
+            x86_64) zip=rustdesk-server-linux-amd64.zip; sum=0565c41affe6c3f409b0bddfaf5a24ccbf3f64f5f8e3fec250b69a0d5f6bdbcf ;;
+            aarch64) zip=rustdesk-server-linux-arm64v8.zip; sum=6a4ae3c5ca257a4278ded72fd17eb2ca4eeb0356a5425e63a3e7fcb0ec6c155c ;;
+          esac
+          url="https://github.com/rustdesk/rustdesk-server/releases/download/${SERVER_VERSION}/$zip"
+          for i in 1 2 3 4 5; do curl -fsSL -o "$zip" "$url" && break; [ "$i" = 5 ] && exit 1; sleep 15; done
+          echo "$sum  $zip" | sha256sum -c -
+          rm -rf server-zip server-bin && mkdir -p server-bin
+          unzip -q "$zip" -d server-zip
+          for name in hbbs hbbr; do
+            file=$(find server-zip -type f -name "$name" | head -n 1)
+            [ -n "$file" ] || { echo "$name is missing from $zip"; exit 1; }
+            install -m 755 "$file" "server-bin/$name"
+          done
+          file server-bin/*
+
       - uses: rustdesk-org/run-on-arch-action@d3fcfbb632b84cf7f6bc772bfaaa2c2f4f8789a8 # no release tag; commit 2026-05-26
         name: Build PcLink in Ubuntu 18.04
         with:
@@ -422,7 +464,8 @@ jobs:
           sudo mv pclink-*.deb pclink-*.rpm dist/
           # Versioned name only, so makepkg's empty pclink-debug package is left out.
           sudo mv res/pclink-${{ env.VERSION }}-*.pkg.tar.zst dist/ 2>/dev/null || true
-          sudo chown -R "$(id -u):$(id -g)" dist
+          # Hand the whole workspace back, so checkout's post-job git cleanup can run.
+          sudo chown -R "$(id -u):$(id -g)" .
           ls -l dist
 
       - name: Upload Linux packages
